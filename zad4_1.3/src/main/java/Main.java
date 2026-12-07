@@ -11,6 +11,7 @@ class Main {
       System.out.println("1 - Dodaj nowego studenta");
       System.out.println("2 - Wypisz wszystkich studentow");
       System.out.println("3 - Wyszukaj studenta po imieniu");
+      System.out.println("4 - Usun studenta");
       System.out.println("0 - Wyjscie");
       System.out.print("Wybor: ");
 
@@ -26,13 +27,16 @@ class Main {
             System.out.print("Podaj imie: ");
             String name = scanner.nextLine();
 
+            System.out.print("Podaj nazwisko: ");
+            String surname = scanner.nextLine();
+
             System.out.print("Podaj wiek: ");
             int age = Integer.parseInt(scanner.nextLine());
 
             System.out.print("Podaj date urodzenia (np. 2004-05-12): ");
             String birthDate = scanner.nextLine();
 
-            s.addStudent(new Student(name, age, birthDate));
+            s.addStudent(new Student(name, surname, age, birthDate));
             System.out.println("Dodano studenta do bazy.");
             break;
 
@@ -53,6 +57,20 @@ class Main {
               System.out.println("Znaleziono: " + found.ToString());
             } else {
               System.out.println("Nie znaleziono studenta o imieniu: " + searchName);
+            }
+            break;
+
+          case "4":
+            System.out.print("Podaj imie studenta do usuniecia: ");
+            String delName = scanner.nextLine();
+
+            System.out.print("Podaj nazwisko studenta do usuniecia: ");
+            String delSurname = scanner.nextLine();
+
+            if (s.removeStudent(delName, delSurname)) {
+              System.out.println("Usunieto studenta z bazy.");
+            } else {
+              System.out.println("Nie znaleziono studenta o podanym imieniu i nazwisku.");
             }
             break;
 
