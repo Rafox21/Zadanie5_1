@@ -41,6 +41,16 @@ public class Service {
     return null;
   }
 
+  public Student findStudent(String name, String surname) throws IOException {
+    var students = getStudents();
+    for (Student current : students) {
+      if (current.GetName().equals(name) && current.GetSurname().equals(surname)) {
+        return current;
+      }
+    }
+    return null;
+  }
+
   public boolean removeStudent(String name, String surname) throws IOException {
     var students = getStudents();
     boolean removed = students.removeIf(
@@ -48,16 +58,37 @@ public class Service {
     );
 
     if (removed) {
-      // Drugi parametr false czysci plik db.txt i zapisuje go od nowa
-      var f = new FileWriter("db.txt", false);
-      var b = new BufferedWriter(f);
-      for (Student current : students) {
-        b.append(current.ToString());
-        b.newLine();
-      }
-      b.close();
+      saveAll(students);
     }
 
     return removed;
+  }
+
+  public boolean updateStudentAge(String name, String surname, int newAge) throws IOException {
+    var students = getStudents();
+    boolean updated = false;
+
+    for (Student current : students) {
+      if (current.GetName().equals(name) && current.GetSurname().equals(surname)) {
+        current.SetAge(newAge);
+        updated = true;
+      }
+    }
+
+    if (updated) {
+      saveAll(students);
+    }
+
+    return updated;
+  }
+
+  private void saveAll(Collection<Student> students) throws IOException {
+    var f = new FileWriter("db.txt", false);
+    var b = new BufferedWriter(f);
+    for (Student current : students) {
+      b.append(current.ToString());
+      b.newLine();
+    }
+    b.close();
   }
 }

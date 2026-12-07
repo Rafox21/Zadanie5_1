@@ -12,6 +12,7 @@ class Main {
       System.out.println("2 - Wypisz wszystkich studentow");
       System.out.println("3 - Wyszukaj studenta po imieniu");
       System.out.println("4 - Usun studenta");
+      System.out.println("5 - Zaktualizuj dane studenta");
       System.out.println("0 - Wyjscie");
       System.out.print("Wybor: ");
 
@@ -71,6 +72,28 @@ class Main {
               System.out.println("Usunieto studenta z bazy.");
             } else {
               System.out.println("Nie znaleziono studenta o podanym imieniu i nazwisku.");
+            }
+            break;
+
+          case "5":
+            System.out.print("Podaj imie studenta do aktualizacji: ");
+            String updName = scanner.nextLine();
+
+            System.out.print("Podaj nazwisko studenta do aktualizacji: ");
+            String updSurname = scanner.nextLine();
+
+            Student toUpdate = s.findStudent(updName, updSurname);
+            if (toUpdate == null) {
+              System.out.println("Nie znaleziono studenta o podanym imieniu i nazwisku.");
+              break;
+            }
+
+            System.out.println("Obecny wiek: " + toUpdate.GetAge());
+            System.out.print("Podaj nowy wiek: ");
+            int newAge = Integer.parseInt(scanner.nextLine());
+
+            if (s.updateStudentAge(updName, updSurname, newAge)) {
+              System.out.println("Zaktualizowano wiek studenta.");
             }
             break;
 
