@@ -10,13 +10,13 @@ class Main {
       System.out.println("\nWybierz opcje:");
       System.out.println("1 - Dodaj nowego studenta");
       System.out.println("2 - Wypisz wszystkich studentow");
-      System.out.println("3 - Wyszukaj studenta po imieniu");
-      System.out.println("4 - Usun studenta");
+      System.out.println("3 - Wyszukaj studenta po numerze albumu");
+      System.out.println("4 - Usun studenta po numerze albumu");
       System.out.println("5 - Zaktualizuj dane studenta");
       System.out.println("0 - Wyjscie");
       System.out.print("Wybor: ");
 
-      String choice = scanner.nextLine();
+      String choice = scanner.nextLine().trim();
 
       if (choice.equals("0")) {
         break;
@@ -25,75 +25,86 @@ class Main {
       try {
         switch (choice) {
           case "1":
+            System.out.print("Podaj numer albumu: ");
+            String album = scanner.nextLine().trim();
+
             System.out.print("Podaj imie: ");
-            String name = scanner.nextLine();
+            String name = scanner.nextLine().trim();
 
             System.out.print("Podaj nazwisko: ");
-            String surname = scanner.nextLine();
+            String surname = scanner.nextLine().trim();
 
             System.out.print("Podaj wiek: ");
-            int age = Integer.parseInt(scanner.nextLine());
+            int age = Integer.parseInt(scanner.nextLine().trim());
 
-            System.out.print("Podaj date urodzenia (np. 2004-05-12): ");
-            String birthDate = scanner.nextLine();
+            System.out.print("Podaj date urodzenia (YYYY-MM-DD): ");
+            String birthDate = scanner.nextLine().trim();
 
-            s.addStudent(new Student(name, surname, age, birthDate));
+            s.addStudent(new Student(album, name, surname, age, birthDate));
             System.out.println("Dodano studenta do bazy.");
             break;
 
           case "2":
             var students = s.getStudents();
-            System.out.println("\nLista studentow:");
-            for (Student current : students) {
-              System.out.println(current.ToString());
+            if (students.isEmpty()) {
+              System.out.println("Baza danych jest pusta.");
+            } else {
+              System.out.println("\nLista studentow:");
+              for (Student current : students) {
+                System.out.println(current.ToString());
+              }
             }
             break;
 
           case "3":
-            System.out.print("Podaj imie szukanego studenta: ");
-            String searchName = scanner.nextLine();
-            Student found = s.findStudentByName(searchName);
+            System.out.print("Podaj numer albumu szukanego studenta: ");
+            String searchAlbum = scanner.nextLine().trim();
+            Student found = s.findStudentByAlbumNumber(searchAlbum);
 
             if (found != null) {
               System.out.println("Znaleziono: " + found.ToString());
             } else {
-              System.out.println("Nie znaleziono studenta o imieniu: " + searchName);
+              System.out.println("Nie znaleziono studenta o numerze albumu: " + searchAlbum);
             }
             break;
 
           case "4":
-            System.out.print("Podaj imie studenta do usuniecia: ");
-            String delName = scanner.nextLine();
+            System.out.print("Podaj numer albumu studenta do usuniecia: ");
+            String delAlbum = scanner.nextLine().trim();
 
-            System.out.print("Podaj nazwisko studenta do usuniecia: ");
-            String delSurname = scanner.nextLine();
-
-            if (s.removeStudent(delName, delSurname)) {
+            if (s.removeStudentByAlbumNumber(delAlbum)) {
               System.out.println("Usunieto studenta z bazy.");
             } else {
-              System.out.println("Nie znaleziono studenta o podanym imieniu i nazwisku.");
+              System.out.println("Nie znaleziono studenta o podanym numerze albumu.");
             }
             break;
 
           case "5":
-            System.out.print("Podaj imie studenta do aktualizacji: ");
-            String updName = scanner.nextLine();
+            System.out.print("Podaj numer albumu studenta do aktualizacji: ");
+            String updAlbum = scanner.nextLine().trim();
 
-            System.out.print("Podaj nazwisko studenta do aktualizacji: ");
-            String updSurname = scanner.nextLine();
-
-            Student toUpdate = s.findStudent(updName, updSurname);
+            Student toUpdate = s.findStudentByAlbumNumber(updAlbum);
             if (toUpdate == null) {
-              System.out.println("Nie znaleziono studenta o podanym imieniu i nazwisku.");
+              System.out.println("Nie znaleziono studenta o podanym numerze albumu.");
               break;
             }
 
-            System.out.println("Obecny wiek: " + toUpdate.GetAge());
-            System.out.print("Podaj nowy wiek: ");
-            int newAge = Integer.parseInt(scanner.nextLine());
+            System.out.println("Obecne dane: " + toUpdate.ToString());
 
-            if (s.updateStudentAge(updName, updSurname, newAge)) {
-              System.out.println("Zaktualizowano wiek studenta.");
+            System.out.print("Podaj nowe imie: ");
+            String newName = scanner.nextLine().trim();
+
+            System.out.print("Podaj nowe nazwisko: ");
+            String newSurname = scanner.nextLine().trim();
+
+            System.out.print("Podaj nowy wiek: ");
+            int newAge = Integer.parseInt(scanner.nextLine().trim());
+
+            System.out.print("Podaj nowa date urodzenia (YYYY-MM-DD): ");
+            String newBirthDate = scanner.nextLine().trim();
+
+            if (s.updateStudent(updAlbum, newName, newSurname, newAge, newBirthDate)) {
+              System.out.println("Zaktualizowano dane studenta.");
             }
             break;
 
@@ -104,6 +115,8 @@ class Main {
         System.out.println("Blad obslugi pliku db.txt: " + e.getMessage());
       } catch (NumberFormatException e) {
         System.out.println("Wiek musi byc liczba calkowita.");
+      } catch (IllegalArgumentException e) {
+        System.out.println("Blad: " + e.getMessage());
       }
     }
 
