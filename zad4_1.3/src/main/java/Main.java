@@ -25,20 +25,11 @@ class Main {
       try {
         switch (choice) {
           case "1":
-            System.out.print("Podaj numer albumu: ");
-            String album = scanner.nextLine().trim();
-
-            System.out.print("Podaj imie: ");
-            String name = scanner.nextLine().trim();
-
-            System.out.print("Podaj nazwisko: ");
-            String surname = scanner.nextLine().trim();
-
-            System.out.print("Podaj wiek: ");
-            int age = Integer.parseInt(scanner.nextLine().trim());
-
-            System.out.print("Podaj date urodzenia (YYYY-MM-DD): ");
-            String birthDate = scanner.nextLine().trim();
+            String album = readUniqueAlbumNumber(scanner, s);
+            String name = readNonEmptyField(scanner, "Podaj imie: ", "Imie");
+            String surname = readNonEmptyField(scanner, "Podaj nazwisko: ", "Nazwisko");
+            int age = readValidAge(scanner, "Podaj wiek (16-100): ");
+            String birthDate = readValidBirthDate(scanner, s, "Podaj date urodzenia (YYYY-MM-DD): ");
 
             s.addStudent(new Student(album, name, surname, age, birthDate));
             System.out.println("Dodano studenta do bazy.");
@@ -91,17 +82,10 @@ class Main {
 
             System.out.println("Obecne dane: " + toUpdate.ToString());
 
-            System.out.print("Podaj nowe imie: ");
-            String newName = scanner.nextLine().trim();
-
-            System.out.print("Podaj nowe nazwisko: ");
-            String newSurname = scanner.nextLine().trim();
-
-            System.out.print("Podaj nowy wiek: ");
-            int newAge = Integer.parseInt(scanner.nextLine().trim());
-
-            System.out.print("Podaj nowa date urodzenia (YYYY-MM-DD): ");
-            String newBirthDate = scanner.nextLine().trim();
+            String newName = readNonEmptyField(scanner, "Podaj nowe imie: ", "Imie");
+            String newSurname = readNonEmptyField(scanner, "Podaj nowe nazwisko: ", "Nazwisko");
+            int newAge = readValidAge(scanner, "Podaj nowy wiek (16-100): ");
+            String newBirthDate = readValidBirthDate(scanner, s, "Podaj nowa date urodzenia (YYYY-MM-DD): ");
 
             if (s.updateStudent(updAlbum, newName, newSurname, newAge, newBirthDate)) {
               System.out.println("Zaktualizowano dane studenta.");
@@ -113,13 +97,65 @@ class Main {
         }
       } catch (IOException e) {
         System.out.println("Blad obslugi pliku db.txt: " + e.getMessage());
-      } catch (NumberFormatException e) {
-        System.out.println("Wiek musi byc liczba calkowita.");
       } catch (IllegalArgumentException e) {
         System.out.println("Blad: " + e.getMessage());
       }
     }
 
     scanner.close();
+  }
+
+  private static String readNonEmptyField(Scanner scanner, String prompt, String fieldName) {
+    while (true) {
+      System.out.print(prompt);
+      String value = scanner.nextLine().trim();
+      if (value.isEmpty()) {
+        System.out.println("Blad: " + fieldName + " nie moze byc puste. Sprobuj ponownie.");
+      } else if (value.contains(" ")) {
+        System.out.println("Blad: " + fieldName + " nie moze zawierac spacji. Sprobuj ponownie.");
+      } else {
+        return value;
+      }
+    }
+  }
+
+  private static String readUniqueAlbumNumber(Scanner scanner, Service service) throws IOException {
+    while (true) {
+      String album = readNonEmptyField(scanner, "Podaj numer albumu: ", "Numer albumu");
+      if (service.findStudentByAlbumNumber(album) != null) {
+        System.out.println("Blad: Student o tym numerze albumu juz istnieje. Sprobuj ponownie.");
+      } else {
+        return album;
+      }
+    }
+  }
+
+  private static int readValidAge(Scanner scanner, String prompt) {
+    while (true) {
+      System.out.print(prompt);
+      String input = scanner.nextLine().trim();
+      try {
+        int age = Integer.parseInt(input);
+        if (age < 16 || age > 100) {
+          System.out.println("Blad: Wiek musi byc liczba z przedzialu od 16 do 100.");
+        } else {
+          return age;
+        }
+      } catch (NumberFormatException e) {
+        System.out.println("Blad: Wiek musi byc liczba calkowita.");
+      }
+    }
+  }
+
+  private static String readValidBirthDate(Scanner scanner, Service service, String prompt) {
+    while (true) {
+      System.out.print(prompt);
+      String date = scanner.nextLine().trim();
+      if (!service.isValidBirthDate(date)) {
+        System.out.println("Blad: Podaj poprawna date w formacie YYYY-MM-DD (np. 2004-05-12).");
+      } else {
+        return date;
+      }
+    }
   }
 }

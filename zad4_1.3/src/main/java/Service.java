@@ -4,14 +4,57 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Collection;
 
 public class Service {
 
   private static final String DB_FILE = "db.txt";
+  private static final DateTimeFormatter DATE_FORMATTER =
+      DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+
+  public boolean isValidBirthDate(String birthDate) {
+    if (birthDate == null || !birthDate.matches("\\d{4}-\\d{2}-\\d{2}")) {
+      return false;
+    }
+    try {
+      LocalDate.parse(birthDate, DATE_FORMATTER);
+      return true;
+    } catch (DateTimeParseException e) {
+      return false;
+    }
+  }
+
+  private void validateFields(String albumNumber, String name, String surname, int age, String birthDate) {
+    if (albumNumber == null || albumNumber.trim().isEmpty() || albumNumber.contains(" ")) {
+      throw new IllegalArgumentException("Numer albumu nie moze byc pusty ani zawierac spacji.");
+    }
+    if (name == null || name.trim().isEmpty() || name.contains(" ")) {
+      throw new IllegalArgumentException("Imie nie moze byc puste ani zawierac spacji.");
+    }
+    if (surname == null || surname.trim().isEmpty() || surname.contains(" ")) {
+      throw new IllegalArgumentException("Nazwisko nie moze byc puste ani zawierac spacji.");
+    }
+    if (age < 16 || age > 100) {
+      throw new IllegalArgumentException("Wiek musi byc liczba calkowita z przedzialu od 16 do 100.");
+    }
+    if (!isValidBirthDate(birthDate)) {
+      throw new IllegalArgumentException("Data urodzenia musi byc poprawna data w formacie YYYY-MM-DD.");
+    }
+  }
 
   public void addStudent(Student student) throws IOException {
+    validateFields(
+        student.GetAlbumNumber(),
+        student.GetName(),
+        student.GetSurname(),
+        student.GetAge(),
+        student.GetBirthDate()
+    );
     if (findStudentByAlbumNumber(student.GetAlbumNumber()) != null) {
       throw new IllegalArgumentException("Student o podanym numerze albumu juz istnieje.");
     }
@@ -63,6 +106,7 @@ public class Service {
   }
 
   public boolean updateStudent(String albumNumber, String newName, String newSurname, int newAge, String newBirthDate) throws IOException {
+    validateFields(albumNumber, newName, newSurname, newAge, newBirthDate);
     var students = getStudents();
     boolean updated = false;
     for (Student current : students) {
