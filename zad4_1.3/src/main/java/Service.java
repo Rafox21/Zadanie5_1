@@ -89,6 +89,20 @@ public class Service {
     return list;
   }
 
+  public ArrayList<Student> filterStudentsByAgeRange(int minAge, int maxAge) throws IOException {
+    if (minAge > maxAge) {
+      throw new IllegalArgumentException("Minimalny wiek nie moze byc wiekszy od maksymalnego.");
+    }
+    ArrayList<Student> result = new ArrayList<>();
+    for (Student current : getStudents()) {
+      int age = current.GetAge();
+      if (age >= minAge && age <= maxAge) {
+        result.add(current);
+      }
+    }
+    return result;
+  }
+
   public Student findStudentByAlbumNumber(String albumNumber) throws IOException {
     if (albumNumber == null) {
       return null;

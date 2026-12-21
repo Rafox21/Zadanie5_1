@@ -18,6 +18,7 @@ class Main {
       System.out.println("4 - Usun studenta po numerze albumu");
       System.out.println("5 - Zaktualizuj dane studenta");
       System.out.println("6 - Wyswietl posortowana liste studentow");
+      System.out.println("7 - Filtruj studentow");
       System.out.println("0 - Wyjscie");
       System.out.print("Wybor: ");
 
@@ -153,6 +154,30 @@ class Main {
             }
             break;
 
+          case "7":
+            int minAge;
+            int maxAge;
+            while (true) {
+              minAge = readInt(scanner, "Podaj minimalny wiek: ");
+              maxAge = readInt(scanner, "Podaj maksymalny wiek: ");
+              if (minAge > maxAge) {
+                System.out.println("Blad: Minimalny wiek nie moze byc wiekszy od maksymalnego. Sprobuj ponownie.");
+              } else {
+                break;
+              }
+            }
+
+            ArrayList<Student> filtered = s.filterStudentsByAgeRange(minAge, maxAge);
+            if (filtered.isEmpty()) {
+              System.out.println("Brak studentow w przedziale wieku od " + minAge + " do " + maxAge + " lat.");
+            } else {
+              System.out.println("\nStudenci w wieku od " + minAge + " do " + maxAge + " lat:");
+              for (Student current : filtered) {
+                System.out.println(current.ToString());
+              }
+            }
+            break;
+
           default:
             System.out.println("Nieznana opcja.");
         }
@@ -204,6 +229,18 @@ class Main {
         }
       } catch (NumberFormatException e) {
         System.out.println("Blad: Wiek musi byc liczba calkowita.");
+      }
+    }
+  }
+
+  private static int readInt(Scanner scanner, String prompt) {
+    while (true) {
+      System.out.print(prompt);
+      String input = scanner.nextLine().trim();
+      try {
+        return Integer.parseInt(input);
+      } catch (NumberFormatException e) {
+        System.out.println("Blad: Podaj poprawna liczbe calkowita.");
       }
     }
   }
