@@ -11,10 +11,12 @@ import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Locale;
 
 public class Service {
 
   private static final String DB_FILE = "db.txt";
+  private static final String REPORT_FILE = "report.txt";
   private static final DateTimeFormatter DATE_FORMATTER =
       DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 
@@ -101,6 +103,77 @@ public class Service {
       }
     }
     return result;
+  }
+
+  public String generateReport() throws IOException {
+    var students = getStudents();
+    var sb = new StringBuilder();
+    sb.append("=== RAPORT STUDENTOW ===\n");
+
+    if (students.isEmpty()) {
+      sb.append("Baza danych jest pusta.\n");
+      sb.append("Liczba wszystkich studentow: 0\n");
+      sb.append("Sredni wiek: brak danych\n");
+      sb.append("Najmlodszy student/studenci: brak danych\n");
+      sb.append("Najstarszy student/studenci: brak danych\n");
+      sb.append("Liczba studentow ponizej 25 lat: 0\n");
+    } else {
+      int total = students.size();
+      int sumAge = 0;
+      int minAge = Integer.MAX_VALUE;
+      int maxAge = Integer.MIN_VALUE;
+      int below25 = 0;
+
+      for (Student current : students) {
+        int age = current.GetAge();
+        sumAge += age;
+        if (age < minAge) {
+          minAge = age;
+        }
+        if (age > maxAge) {
+          maxAge = age;
+        }
+        if (age < 25) {
+          below25++;
+        }
+      }
+
+      double averageAge = (double) sumAge / total;
+
+      ArrayList<Student> youngest = new ArrayList<>();
+      ArrayList<Student> oldest = new ArrayList<>();
+      for (Student current : students) {
+        if (current.GetAge() == minAge) {
+          youngest.add(current);
+        }
+        if (current.GetAge() == maxAge) {
+          oldest.add(current);
+        }
+      }
+
+      sb.append("Liczba wszystkich studentow: ").append(total).append("\n");
+      sb.append("Sredni wiek: ")
+          .append(String.format(Locale.forLanguageTag("pl-PL"), "%.2f", averageAge))
+          .append("\n");
+
+      sb.append(youngest.size() == 1 ? "Najmlodszy student:\n" : "Najmlodsi studenci:\n");
+      for (Student current : youngest) {
+        sb.append("  - ").append(current.ToString()).append("\n");
+      }
+
+      sb.append(oldest.size() == 1 ? "Najstarszy student:\n" : "Najstarsi studenci:\n");
+      for (Student current : oldest) {
+        sb.append("  - ").append(current.ToString()).append("\n");
+      }
+
+      sb.append("Liczba studentow ponizej 25 lat: ").append(below25).append("\n");
+    }
+
+    String report = sb.toString();
+    try (var b = new BufferedWriter(new FileWriter(REPORT_FILE, false))) {
+      b.write(report);
+    }
+    return report;
   }
 
   public Student findStudentByAlbumNumber(String albumNumber) throws IOException {

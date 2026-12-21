@@ -19,6 +19,7 @@ class Main {
       System.out.println("5 - Zaktualizuj dane studenta");
       System.out.println("6 - Wyswietl posortowana liste studentow");
       System.out.println("7 - Filtruj studentow");
+      System.out.println("8 - Generuj raport");
       System.out.println("0 - Wyjscie");
       System.out.print("Wybor: ");
 
@@ -178,11 +179,17 @@ class Main {
             }
             break;
 
+          case "8":
+            String report = s.generateReport();
+            System.out.println("\n" + report);
+            System.out.println("Raport zostal zapisany do pliku report.txt.");
+            break;
+
           default:
             System.out.println("Nieznana opcja.");
         }
       } catch (IOException e) {
-        System.out.println("Blad obslugi pliku db.txt: " + e.getMessage());
+        System.out.println("Blad obslugi pliku: " + e.getMessage());
       } catch (IllegalArgumentException e) {
         System.out.println("Blad: " + e.getMessage());
       }
