@@ -10,6 +10,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 
 public class Service {
 
@@ -80,6 +81,12 @@ public class Service {
       }
     }
     return ret;
+  }
+
+  public ArrayList<Student> getSortedStudents(Comparator<Student> comparator) throws IOException {
+    ArrayList<Student> list = new ArrayList<>(getStudents());
+    list.sort(comparator);
+    return list;
   }
 
   public Student findStudentByAlbumNumber(String albumNumber) throws IOException {

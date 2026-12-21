@@ -1,4 +1,8 @@
 import java.io.IOException;
+import java.text.Collator;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Locale;
 import java.util.Scanner;
 
 class Main {
@@ -13,6 +17,7 @@ class Main {
       System.out.println("3 - Wyszukaj studenta po numerze albumu");
       System.out.println("4 - Usun studenta po numerze albumu");
       System.out.println("5 - Zaktualizuj dane studenta");
+      System.out.println("6 - Wyswietl posortowana liste studentow");
       System.out.println("0 - Wyjscie");
       System.out.print("Wybor: ");
 
@@ -89,6 +94,62 @@ class Main {
 
             if (s.updateStudent(updAlbum, newName, newSurname, newAge, newBirthDate)) {
               System.out.println("Zaktualizowano dane studenta.");
+            }
+            break;
+
+          case "6":
+            System.out.println("\nWybierz kryterium sortowania:");
+            System.out.println("1 - Alfabetycznie wedlug imienia i nazwiska");
+            System.out.println("2 - Wedlug wieku (rosnaco)");
+            System.out.println("3 - Wedlug wieku (malejaco)");
+            System.out.println("4 - Wedlug numeru albumu");
+            System.out.print("Wybor: ");
+
+            String sortChoice = scanner.nextLine().trim();
+            Comparator<Student> comparator = null;
+
+            switch (sortChoice) {
+              case "1":
+                Collator plCollator = Collator.getInstance(Locale.forLanguageTag("pl-PL"));
+                plCollator.setStrength(Collator.SECONDARY);
+                comparator = Comparator.comparing(Student::GetName, plCollator)
+                    .thenComparing(Student::GetSurname, plCollator);
+                break;
+              case "2":
+                comparator = Comparator.comparingInt(Student::GetAge);
+                break;
+              case "3":
+                comparator = Comparator.comparingInt(Student::GetAge).reversed();
+                break;
+              case "4":
+                comparator = (s1, s2) -> {
+                  boolean n1 = s1.GetAlbumNumber().matches("\\d{1,18}");
+                  boolean n2 = s2.GetAlbumNumber().matches("\\d{1,18}");
+                  if (n1 && n2) {
+                    return Long.compare(
+                        Long.parseLong(s1.GetAlbumNumber()),
+                        Long.parseLong(s2.GetAlbumNumber())
+                    );
+                  }
+                  if (n1) return -1;
+                  if (n2) return 1;
+                  return s1.GetAlbumNumber().compareToIgnoreCase(s2.GetAlbumNumber());
+                };
+                break;
+              default:
+                System.out.println("Nieznane kryterium sortowania.");
+            }
+
+            if (comparator != null) {
+              ArrayList<Student> sorted = s.getSortedStudents(comparator);
+              if (sorted.isEmpty()) {
+                System.out.println("Baza danych jest pusta.");
+              } else {
+                System.out.println("\nPosortowana lista studentow:");
+                for (Student current : sorted) {
+                  System.out.println(current.ToString());
+                }
+              }
             }
             break;
 
